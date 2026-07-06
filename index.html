@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Rock Paper Scissors HD — Escolhe. Ataca. Vence.</title>
+<meta name="description" content="Um remake moderno e animado do clássico Pedra, Papel ou Tesoura. Duelos em melhor-de-3/5/7, animações de combate e placar de séries, feito em HTML, CSS e JavaScript." />
+<meta property="og:title" content="Rock Paper Scissors HD" />
+<meta property="og:description" content="Escolhe. Ataca. Vence. — duelo clássico com uma roupagem moderna." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#0b0710" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%8A%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">✊</span>
+      <span class="brand-name">Rock Paper Scissors <em>HD</em></span>
+    </div>
+    <div class="topbar-actions">
+      <button id="sound-toggle" class="icon-btn" type="button" aria-label="Som" title="Som">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <button id="lang-toggle" class="lang-btn" type="button" aria-label="Mudar idioma">
+        <span class="flag" id="lang-flag">🇵🇹</span>
+        <span id="lang-label">PT</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="hero">
+      <p class="eyebrow" data-i18n="eyebrow">DUELO CLÁSSICO</p>
+      <h1 class="title">
+        <span class="title-line" data-i18n="title1">Escolhe a tua arma.</span>
+        <span class="title-line accent" data-i18n="title2">Vence o duelo.</span>
+      </h1>
+      <p class="tagline" data-i18n="tagline">Desafia o computador em pedra, papel ou tesoura — escolhe o formato do combate, lê o adversário e conquista a série antes que ele te conquiste a ti.</p>
+    </section>
+
+    <section class="bo-picker" id="bo-picker" role="radiogroup" aria-label="Formato do duelo">
+      <button class="bo-btn" data-bo="3" role="radio" aria-checked="false" type="button">
+        <span class="bo-name" data-i18n="bo3Name">Melhor de 3</span>
+        <span class="bo-meta"><span data-i18n="bo3Meta">Primeiro a 2</span></span>
+      </button>
+      <button class="bo-btn is-active" data-bo="5" role="radio" aria-checked="true" type="button">
+        <span class="bo-name" data-i18n="bo5Name">Melhor de 5</span>
+        <span class="bo-meta"><span data-i18n="bo5Meta">Primeiro a 3</span></span>
+      </button>
+      <button class="bo-btn" data-bo="7" role="radio" aria-checked="false" type="button">
+        <span class="bo-name" data-i18n="bo7Name">Melhor de 7</span>
+        <span class="bo-meta"><span data-i18n="bo7Meta">Primeiro a 4</span></span>
+      </button>
+    </section>
+
+    <section class="game-card" id="game-card">
+      <div class="game-card-glow"></div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-label" data-i18n="scoreLabel">Placar</span>
+          <span class="stat-value"><span id="player-score">0</span><span class="stat-sep">–</span><span id="cpu-score">0</span></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="roundLabel">Ronda</span>
+          <span class="stat-value" id="round-value">1 / 5</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="streakLabel">Série</span>
+          <span class="stat-value" id="streak-value">0</span>
+        </div>
+        <div class="stat stat-end">
+          <span class="stat-label" data-i18n="bestLabel">Melhor</span>
+          <span class="stat-value" id="best-value">0</span>
+        </div>
+      </div>
+
+      <div class="round-track" id="round-track" aria-hidden="true"></div>
+
+      <div class="arena" id="arena">
+        <div class="arena-glow-flash" id="arena-flash"></div>
+
+        <div class="fighter fighter-player">
+          <div class="fighter-ring" id="player-ring">
+            <span class="fighter-hand" id="player-hand">✊</span>
+          </div>
+          <span class="fighter-label" data-i18n="youLabel">Tu</span>
+        </div>
+
+        <div class="vs-core">
+          <span class="vs-spark" id="vs-spark">⚡</span>
+          <span class="vs-text">VS</span>
+        </div>
+
+        <div class="fighter fighter-cpu">
+          <div class="fighter-ring" id="cpu-ring">
+            <span class="fighter-hand" id="cpu-hand">✊</span>
+          </div>
+          <span class="fighter-label">CPU</span>
+        </div>
+
+        <div class="arena-banner" id="arena-banner">
+          <span id="arena-banner-text" data-i18n="arenaIdle">Escolhe pedra, papel ou tesoura para começar</span>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="weapons">
+          <button class="weapon-btn" data-choice="rock" type="button">
+            <span class="weapon-key">1</span>
+            <span class="weapon-icon">✊</span>
+            <span class="weapon-name" data-i18n="rockLabel">Pedra</span>
+          </button>
+          <button class="weapon-btn" data-choice="paper" type="button">
+            <span class="weapon-key">2</span>
+            <span class="weapon-icon">✋</span>
+            <span class="weapon-name" data-i18n="paperLabel">Papel</span>
+          </button>
+          <button class="weapon-btn" data-choice="scissors" type="button">
+            <span class="weapon-key">3</span>
+            <span class="weapon-icon">✌️</span>
+            <span class="weapon-name" data-i18n="scissorsLabel">Tesoura</span>
+          </button>
+        </div>
+        <p class="hint-note" data-i18n="controlsHint">⌨️ Prime 1, 2 ou 3 para escolher</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      <span data-i18n="footerBy">Desenvolvido por</span>
+      <strong>David Arsénio Martins</strong>
+    </p>
+    <div class="footer-links">
+      <a href="https://ividi.dev/" target="_blank" rel="noopener noreferrer">ividi.dev</a>
+      <span class="dot">·</span>
+      <a href="https://github.com/VidiPT89/RockPaperScissorsHD" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<div class="modal-overlay is-open" id="intro-overlay">
+  <div class="modal intro-modal">
+    <span class="modal-icon">✊</span>
+    <h2 class="modal-title" data-i18n="introTitle">Rock Paper Scissors HD</h2>
+    <p class="modal-text" data-i18n="introText">Um remake moderno do clássico jogo de mãos. Escolhe o formato, lê o adversário e conquista o duelo ronda a ronda.</p>
+    <div class="intro-credit">
+      <p class="intro-credit-line">
+        <span data-i18n="footerBy">Desenvolvido por</span> <strong>David Arsénio Martins</strong>
+      </p>
+      <div class="intro-links">
+        <a href="https://ividi.dev/" target="_blank" rel="noopener noreferrer">ividi.dev</a>
+        <span class="dot">·</span>
+        <a href="https://github.com/VidiPT89/RockPaperScissorsHD" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+    <button class="ghost-btn intro-skip" id="intro-play" type="button" data-i18n="introSkipBtn">Saltar</button>
+    <div class="intro-progress"><span class="intro-progress-fill" id="intro-progress-fill"></span></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <canvas id="confetti-canvas"></canvas>
+  <div class="modal" id="modal">
+    <span class="modal-icon" id="modal-icon">🏆</span>
+    <h2 class="modal-title" id="modal-title">Título</h2>
+    <p class="modal-text" id="modal-text">Texto</p>
+    <div class="modal-stats" id="modal-stats"></div>
+    <div class="modal-actions">
+      <button class="primary-btn" id="modal-replay" type="button" data-i18n="playAgainBtn">Jogar Novamente</button>
+      <button class="ghost-btn" id="modal-close" type="button" data-i18n="closeBtn">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
